@@ -509,7 +509,9 @@ class Pago extends BaseController
 
                 $fecha_init = $lastUtimo->fecha_inicio;
 
-                $monto_servidor = $lastUtimo->monto_total;
+                // El nuevo periodo se cobra con el monto vigente del servidor (estado = 1), no con el del periodo anterior
+                $montoVigente = $servidor->where('contribuyente_id', $idContribuyente)->where('estado', 1)->orderBy('id', 'desc')->first();
+                $monto_servidor = $montoVigente ? $montoVigente['monto'] : $lastUtimo->monto_total;
                 $newFechaInicio = $this->sumFechaAnio($fecha_init);
                 $newFechaFin = $this->sumFechaAnioServidor($newFechaInicio);
 

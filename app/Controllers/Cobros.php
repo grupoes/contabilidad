@@ -87,9 +87,55 @@ class Cobros extends BaseController
 
             $data = $this->request->getPost();
 
-            $id_contribuyente = $data['id_empresa'];
-            $monto = $data['addMonto'];
-            $fecha = $data['primeraFecha'];
+            $id_contribuyente = $data['id_empresa'] ?? null;
+            $monto = $data['addMonto'] ?? null;
+            $fecha = $data['primeraFecha'] ?? null;
+
+            if (!$id_contribuyente || !is_numeric($id_contribuyente)) {
+                throw new \Exception("Contribuyente no válido.");
+            }
+
+            if (!is_numeric($monto) || (float) $monto <= 0) {
+                throw new \Exception("Ingrese un monto mayor a 0.");
+            }
+
+            $d = \DateTime::createFromFormat('Y-m-d', (string) $fecha);
+            if (!$d || $d->format('Y-m-d') !== $fecha) {
+                throw new \Exception("Ingrese una fecha válida.");
+            }
+
+            $montosActivos = $servidor->where('contribuyente_id', $id_contribuyente)->where('estado', 1)->findAll();
+
+            if (!empty($montosActivos)) {
+                // Cambio de monto: cierra el monto vigente y registra el nuevo, sin generar periodos de pago
+                foreach ($montosActivos as $anterior) {
+                    if ($fecha <= $anterior['fecha_inicio']) {
+                        throw new \Exception("La fecha debe ser posterior al inicio del monto vigente (" . $anterior['fecha_inicio'] . ").");
+                    }
+                }
+
+                $fecha_cierre = date('Y-m-d', strtotime($fecha . ' -1 day'));
+
+                foreach ($montosActivos as $anterior) {
+                    $servidor->update($anterior['id'], ['fecha_fin' => $fecha_cierre, 'estado' => 0]);
+                }
+
+                $servidor->insert([
+                    'contribuyente_id' => $id_contribuyente,
+                    'monto' => $monto,
+                    'fecha_inicio' => $fecha,
+                    'fecha_fin' => '',
+                    'estado' => 1
+                ]);
+
+                $servidor->db->transComplete();
+
+                if ($servidor->db->transStatus() === false) {
+                    throw new \Exception("Error al realizar la operación.");
+                }
+
+                return $this->response->setJSON(['status' => 'success', 'message' => "Monto actualizado correctamente"]);
+            }
 
             $fecha_actual = date('Y-m-d');
 

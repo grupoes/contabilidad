@@ -197,7 +197,7 @@ formPago.addEventListener("submit", (e) => {
           Swal.fire({
             icon: "error",
             title: "Oops...",
-            text: "Ocurrio un error, recargue de nuevo la página o contáctase con el administrador!",
+            text: data.message || "Ocurrio un error, recargue de nuevo la página o contáctase con el administrador!",
           });
         });
     }
@@ -511,14 +511,12 @@ function addMontoServidor(e, id) {
 
       const length = data.length;
 
-      if (length == 0) {
-        firstDate.innerHTML = `
-          <label class="form-label" for="primeraFecha">Primera fecha</label>
-          <input type="date" class="form-control" id="primeraFecha" name="primeraFecha" required />
-        `;
-      } else {
-        firstDate.innerHTML = "";
-      }
+      const label = length == 0 ? "Primera fecha" : "Vigente desde";
+
+      firstDate.innerHTML = `
+        <label class="form-label" for="primeraFecha">${label}</label>
+        <input type="date" class="form-control" id="primeraFecha" name="primeraFecha" required />
+      `;
     });
 }
 
