@@ -22,8 +22,8 @@ class Email extends ResourceController
 
     public function __construct()
     {
-        $this->fromEmail = env('email.SMTPUser', 'no-reply@grupoesconsultores.com');
-        $this->fromName  = 'Grupo ES Consultores';
+        $this->fromEmail = env('email.fromEmail', 'contabilidad@grupoesconsultores.com');
+        $this->fromName  = env('email.fromName', 'Grupo ES Consultores');
     }
 
     // -------------------------------------------------------------------------

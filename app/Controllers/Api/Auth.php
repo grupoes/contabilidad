@@ -217,7 +217,7 @@ class Auth extends ResourceController
             $emailService = \Config\Services::email();
             
             // Configuración rápida del correo (puedes ajustar esto según tu .env)
-            $emailService->setFrom(env('email.SMTPUser', 'no-reply@tuempresa.com'), 'Sistema de Contabilidad');
+            $emailService->setFrom(env('email.fromEmail', 'contabilidad@grupoesconsultores.com'), 'Sistema de Contabilidad');
             $emailService->setTo($email);
             $emailService->setSubject('Código de Verificación - Recuperación de Contraseña');
             
