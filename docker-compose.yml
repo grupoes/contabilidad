@@ -20,27 +20,23 @@ services:
     image: mysql:8.0
     container_name: mysql_contabilidad
     restart: always
-    environment:
-      MYSQL_ROOT_PASSWORD: root
-      MYSQL_DATABASE: grupoes_contabilidad
-      MYSQL_USER: grupoes_contabilidad
-      MYSQL_PASSWORD: grupoescontabilidad2025
+    env_file: /home/elvis/secrets/mysql_contabilidad.env
     ports:
-      - "3308:3306"
+      - "127.0.0.1:3308:3306"
     volumes:
-      - db_data:/var/lib/mysql
+      - db_data_v2:/var/lib/mysql
     networks:
       - app-network
+    command: --log-error-verbosity=3 --binlog-expire-logs-seconds=1209600
 
   phpmyadmin:
     image: phpmyadmin/phpmyadmin
     container_name: contabilidad_phpmyadmin
     restart: always
     ports:
-      - "8088:80"
+      - "127.0.0.1:8088:80"
     environment:
       PMA_HOST: db
-      MYSQL_ROOT_PASSWORD: root
     depends_on:
       - db
     networks:
@@ -51,4 +47,4 @@ networks:
     driver: bridge
 
 volumes:
-  db_data:
+  db_data_v2:
